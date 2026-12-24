@@ -12,7 +12,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { useTheme } from "next-themes";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { logout } from "@/lib/logout";
 
 export function BottomTabBar() {
   const pathname = usePathname();
@@ -116,7 +117,7 @@ export function BottomTabBar() {
             variant="ghost"
             size="sm"
             className="p-0 text-red-500 hover:underline"
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={logout}
           >
             Logout
           </Button>

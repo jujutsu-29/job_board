@@ -1,6 +1,7 @@
 "use client";
 import { useTheme } from "next-themes";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { logout } from "@/lib/logout";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Briefcase, Moon, Sun, Menu, X } from "lucide-react";
@@ -94,7 +95,7 @@ export default function Header() {
               </span>
               <Button
                 variant="ghost"
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={logout}
                 >
                 Logout
               </Button>
