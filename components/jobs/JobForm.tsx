@@ -25,7 +25,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { handleImageDelete, handleImageUpload, jobTypes, locationOptions } from "@/lib/utils";
-import { createJob, updateJob } from "@/lib/server/jobs";
+import { checkJobBeforeUpload, createJob, updateJob } from "@/lib/server/jobs";
 import UploadDropzone from "../DropZoneImages";
 import Image from "next/image";
 import { Loading } from "../Loading";
@@ -144,6 +144,13 @@ export default function JobForm({
     setLoading(true);
 
     try {
+      if (file && mode === "create") {
+        const issue = await checkJobBeforeUpload(formData.applyUrl);
+        if (issue) {
+          toast({ title: "Cannot create job", description: issue, variant: "destructive" });
+          return;
+        }
+      }
       if (file) {
         //delete previous image from aws
         // console.log("Deleting previous image...");
