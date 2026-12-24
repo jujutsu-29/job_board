@@ -62,6 +62,12 @@ export async function POST(request: NextRequest) {
     //   );
     // }
 
+    if (typeof applyUrl !== "string" || !applyUrl.trim()) {
+      return NextResponse.json({ error: "Missing application URL" }, { status: 400 });
+    }
+    if (await prisma.job.findUnique({ where: { applyUrl: applyUrl.trim() }, select: { id: true } })) {
+      return NextResponse.json({ error: "Application URL already exists" }, { status: 409 });
+    }
     const existingCompany = await prisma.company.findFirst({
       where: { name: companyName },
     });
@@ -84,7 +90,7 @@ export async function POST(request: NextRequest) {
         title,
         company: { connect: { id: newCompany.id } },
         description,
-        applyUrl,
+        applyUrl: applyUrl.trim(),
         status,
         isFeatured,
         source,
