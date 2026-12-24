@@ -12,6 +12,19 @@ export const jobsBySlug = cache(async (slug: string) =>
     include: { company: true },
   }));
 
+async function checkApplyUrl(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return "Missing application URL";
+  const existing = await prisma.job.findUnique({
+    where: { applyUrl: value.trim() }, select: { id: true },
+  });
+  return existing ? "This application URL already exists. Check Jobs before posting." : null;
+}
+
+export async function checkJobBeforeUpload(url: string) {
+  if (!(await isAdminFunction()).isAdmin) return "Unauthorized";
+  return checkApplyUrl(url);
+}
+
 export async function createJob(submitData: any, state: boolean) {
   try {
     const { isAdmin, session } = await isAdminFunction();
@@ -19,6 +32,8 @@ export async function createJob(submitData: any, state: boolean) {
       return { success: false, error: "Unauthorized" };
     }
 
+    const issue = await checkApplyUrl(state ? submitData : submitData.applyUrl);
+    if (issue) return { success: false, error: issue };
     let job = null;
     if(!state) {
     const {
@@ -81,7 +96,7 @@ export async function createJob(submitData: any, state: boolean) {
         company: { connect: { id: newCompany.id } },
         image,
         description: rephrasedDescription,
-        applyUrl,
+        applyUrl: applyUrl.trim(),
         status,
         isFeatured,
         source,
@@ -103,6 +118,8 @@ export async function createJob(submitData: any, state: boolean) {
     );
   } else {
     const dataFromGemini = await getJobDetailsFromUrl(submitData);
+    const extractedIssue = await checkApplyUrl(dataFromGemini.applyUrl);
+    if (extractedIssue) return { success: false, error: extractedIssue };
     const company = dataFromGemini.company;
 
     const existingCompany = await prisma.company.findFirst({
@@ -125,7 +142,7 @@ export async function createJob(submitData: any, state: boolean) {
         company: { connect: { id: newCompany.id } },
         // image,
         description: dataFromGemini.description,
-        applyUrl: dataFromGemini.applyUrl,
+        applyUrl: dataFromGemini.applyUrl.trim(),
         // status,
         // isFeatured,
         // source,
