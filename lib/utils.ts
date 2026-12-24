@@ -47,7 +47,11 @@ export async function createJobWithUniqueSlug(data: Omit<Prisma.JobCreateInput, 
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002" // Unique constraint failed
+        error.code === "P2002" &&
+        Array.isArray(error.meta?.target) &&
+        error.meta.target.length === 1 &&
+        error.meta.target[0] === "slug" &&
+        suffix <= 25
       ) {
         slug = `${baseSlug}-${suffix++}`;
         continue;
